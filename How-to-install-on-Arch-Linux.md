@@ -1,0 +1,1 @@
+You need to have root access to your VPS to install Ecrire on it.
