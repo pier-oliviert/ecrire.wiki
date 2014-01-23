@@ -1,1 +1,1 @@
-Welcome to the ecrire wiki!
+How to install from scratch on a VPS
