@@ -18,6 +18,34 @@ If everything has gone smoothly, you should have an updated system ready to host
 # pacman -S git ruby postgresql
 ```
 
+## Configure and start postgresql
+
+For ecrire to work, you need to have an instance of postgresql running. To start, you need to create a database cluster.
+
+```
+# su - postgres -c "initdb --locale en_US.UTF-8 -D '/var/lib/postgres/data'"
+```
+
+Once your cluster is created, it's time to tell systemd to enable postgresql and start it automatically.
+
+```
+# systemctl enable postgresql
+# systemctl start postgresql
+```
+
+Congratulations, You have a database running! There's only one step left: To create a user and a database for ecrire.
+
+```
+su - postgres -c 'psql'
+postgres=# CREATE DATABASE ecrire_prod;
+postgres=# CREATE USER $user_you_want WITH PASSWORD '$user_password';
+postgres=# GRANT ALL PRIVILEGES ON DATABASE ecrire_prod to $user_you_want;
+postgres=# \q
+```
+
+You will have to change `$user_you_want` and `$user_password` with values you want. *You need to write them down as you will need those information later when configuring ecrire*.
+
+
 ## Create a user
 
 In this scenario, you are going to create a user named `ecrire` belonging to the group *http*.
@@ -69,3 +97,6 @@ Now you will install all dependency this project has.
 $ cd /srv/http/ecrire
 $ bundle install
 ```
+
+You should now be able to start your blog by typing `bundle exec rails server`.
+
