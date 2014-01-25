@@ -1,6 +1,6 @@
-This tutorial uses ArchLinux x64 on DigitalOcean. While the  VPS provider but make sure you have root access to your instance as you need to have root privilege to install Ecrire.
+This tutorial uses ArchLinux x64 on DigitalOcean. While the  VPS provider but make sure you have root access to your instance as you need to have root privilege to install Ecrire. If you follow this tutorial to the letter, it should take you around 45 minutes to 1 hour to get your blog up and running from scratch.
 
-This tutorial assume that you know how to connect to ssh and gain access to the root user of your server.
+This tutorial assumes that you know how to connect to ssh and gain access to the root user of your server. It also assumes that you can edit file in a shell environment.
 
 ## Upgrade the system, install basic packages
 
@@ -15,7 +15,7 @@ Now, before installing packages, you'll want to make sure your system is updated
 If everything has gone smoothly, you should have an updated system ready to host your blog! Next step is to install stuff you will need to host your blog.
 
 ```
-# pacman -S git ruby postgresql
+# pacman -S git ruby postgresql nginx
 ```
 
 ## Configure and start postgresql
@@ -45,6 +45,53 @@ postgres=# \q
 
 You will have to change `$user_you_want` and `$user_password` with values you want. *You need to write them down as you will need those information later when configuring ecrire*.
 
+## Configure Nginx
+```
+worker_processes  1;
+
+
+events {
+    worker_connections  1024;
+}
+
+
+http {
+    include       mime.types;
+    default_type  application/octet-stream;
+
+    sendfile        on;
+
+    keepalive_timeout  65;
+
+    upstream rails {
+	    server 127.0.0.1:3000 fail_timeout=0;
+    }
+
+    server {
+	listen	80;
+	rewrite ^(.*) http://pothibo.com$1 permanent;
+    }
+
+    server {
+        listen       80;
+        server_name  pothibo.com;
+
+	location / {
+		root			/srv/http/pothibo.com/public;
+		proxy_set_header	X-Forwarded-For $proxy_add_x_forwarded_for;
+		proxy_set_header Host   $http_host;
+		proxy_redirect		off;
+		proxy_pass		http://rails;
+	}
+
+	location ~ ^/(assets)/  {
+		root /srv/http/pothibo.com/public;
+		gzip_static on; # to serve pre-gzipped version
+		expires max;
+		add_header Cache-Control public;
+	}
+    }
+}```
 
 ## Create a user
 
@@ -63,7 +110,7 @@ By default, `/srv/http` belongs to root's group and user. I prefer assigning it 
 # chmod g+w /srv/http
 ```
 
-### Some $PATH need to be set
+## Some $PATH need to be set
 
 One of the thing that might gives you huge headache if you forget to do it. In `/home/ecrire`, you will have to edit `.bashrc` to include the following.
 
@@ -82,7 +129,7 @@ Ecrire runs on bundler as its dependency manager.
 $ gem install bundler
 ```
 
-### Clone ecrire to /srv/http/ecrire
+## Clone ecrire to /srv/http/ecrire
 
 It's now time to switch user to *ecrire* by typing `# su ecrire` as root. Because git is now installed, the process can't be simpler.
 
@@ -99,4 +146,27 @@ $ bundle install
 ```
 
 You should now be able to start your blog by typing `bundle exec rails server`.
+
+## Create local settings
+
+You will find a file `config/settings.yml` with plenty of default settings in it. You'll have to create a new file named `config/settings.local.yml` which will contain private information about your blog that you want to keep private (like your database user and password for example).
+
+Basically, `settings.local.yml` is used to overwrite value found in `settings.yml`. Here's how yours should look like.
+
+```
+production:
+  secret_key_base: "Very long string with plenty of symbols to make sure no one can figure out what it is. If they do, they will be able to log themselves in as anyone on your blog!"
+  
+  database:
+    user: "Your database name you set earlier"
+    password: "user's password"
+    name: "ecrire_prod"
+  
+  s3:
+    bucket: "Your bucket name. Necessary if you want to use pictures in your posts."
+    access_key: "You access key"
+    secret_key: "Your secret key"
+```
+
+Now that you have entered your personal settings, your blog should be able to run. However, the blog needs an interface to the world for you to access it. In this case, you'll use nginx to achieve that.
 
