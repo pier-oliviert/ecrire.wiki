@@ -127,10 +127,10 @@ Once you have saved the file, reload it by typing `source ~/.bashrc` in your ter
 
 This tells the system where to find gems' executable (bundle, rails, etc.) and also tell rubygems where to install the gems. By default rubygems are installed globally. Using this setting make sure that every user have their own gems installed which makes it easier to have many different version of the same gem depending on your need. You never know!
 
-Ecrire runs on bundler as its dependency manager.
+Ecrire runs on bundler as its dependency manager, it also needs thin as the production server.
 
 ```
-$ gem install bundler
+$ gem install bundler thin
 ```
 
 ## Clone ecrire to /srv/http/ecrire
@@ -149,7 +149,19 @@ $ cd /srv/http/ecrire
 $ bundle install
 ```
 
-You should now be able to start your blog by typing `bundle exec rails server`.
+## Compile assets
+
+Ecrire comes with a lot of CSS and Javascript that aren't minified. It's also spread across many files. While it's useful to have those files spread out like that, it can slow down the browsing experience for the user. It can also consume more bandwidth than necessary.
+
+For this reason, you compile the assets so ecrire will only send 1 CSS and 1 Javascript file per request.
+
+```
+$ RAILS_ENV=production bundle exec rake assets:precompile
+```
+
+You specify the `RAILS_ENV` because you want to make sure everything is compiled against production's settings.
+
+You should now be able to start your blog by typing `bundle exec rails server`. Yet, there's still some things that needs to be taken care of before you can start writing.
 
 ## Create local settings
 
@@ -172,5 +184,53 @@ production:
     secret_key: "Your secret key"
 ```
 
-Now that you have entered your personal settings, your blog should be able to run. However, the blog needs an interface to the world for you to access it. In this case, you'll use nginx to achieve that.
+Now that you have entered your personal settings, your blog should be able to run and nginx should be able to dispatch the request properly. 
 
+## Automatic service launch with systemd
+
+You don't want to restart your server manually when there's an outage. You want ecrire to launch automatically when the network is up on your machine. To do that, you will create a unit service for systemd. You will need to be `root` to create and start that service.
+
+Create a new file `ecrire.service` in `/etc/systemd/system/` and use this template to create your file.
+
+```
+[Unit]                                                                                                                                                                                                                                                                                                                                                             
+Description=yourblogdomain.com Thin instance
+After=syslog.target network.target
+
+[Service]
+Type=simple
+User=ecrire
+Group=http
+WorkingDirectory=/srv/http/ecrire/
+ExecStart=/home/ecrire/.gem/ruby/2.0.0/bin/thin start -R /srv/http/ecrire/config.ru -e production
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Once this file is saved you can start your service.
+
+```
+# systemctl start ecrire
+```
+
+Systemd should say that your service is running. You now have a blog! One last step: to create a administrator for you to log in and create posts.
+
+## Create a user
+
+To create a user, you will have to be logged as the user `ecrire`. You can log back in to that user by typing `su - ecrire` in your shell.
+
+Now let's create a user:
+
+```
+$ cd /srv/http/ecrire
+$ RAILS_ENV=production bundle exec rails console
+irb(main):001:0> User.create(email: "your@email.com", password: "yourcomplexpassword")
+irb(main):002:0> exit
+```
+
+## You're done!
+
+Phewww! Your blog should now be reachable through your browser and if you press `CTRL-L` in your browser, the admin login should appear. Entering you credentials should let you in the administration panel.
+
+Have fun writing!
