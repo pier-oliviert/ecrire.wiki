@@ -149,20 +149,6 @@ $ cd /srv/http/ecrire
 $ bundle install
 ```
 
-## Compile assets
-
-Ecrire comes with a lot of CSS and Javascript that aren't minified. It's also spread across many files. While it's useful to have those files spread out like that, it can slow down the browsing experience for the user. It can also consume more bandwidth than necessary.
-
-For this reason, you compile the assets so ecrire will only send 1 CSS and 1 Javascript file per request.
-
-```
-$ RAILS_ENV=production bundle exec rake assets:precompile
-```
-
-You specify the `RAILS_ENV` because you want to make sure everything is compiled against production's settings.
-
-You should now be able to start your blog by typing `bundle exec rails server`. Yet, there's still some things that needs to be taken care of before you can start writing.
-
 ## Create local settings
 
 You will find a file `config/settings.yml` with plenty of default settings in it. You'll have to create a new file named `config/settings.local.yml` which will contain private information about your blog that you want to keep private (like your database user and password for example).
@@ -185,6 +171,28 @@ production:
 ```
 
 Now that you have entered your personal settings, your blog should be able to run and nginx should be able to dispatch the request properly. 
+
+## Initialize your database
+
+Rails need to migrate all the models to the database. Easy enough, this is done like this.
+
+```
+$ RAILS_ENV=production bundle exec rake db:migrate
+```
+
+## Compile assets
+
+Ecrire comes with a lot of CSS and Javascript that aren't minified. It's also spread across many files. While it's useful to have those files spread out like that, it can slow down the browsing experience for the user. It can also consume more bandwidth than necessary.
+
+For this reason, you compile the assets so ecrire will only send 1 CSS and 1 Javascript file per request.
+
+```
+$ RAILS_ENV=production bundle exec rake assets:precompile
+```
+
+You specify the `RAILS_ENV` because you want to make sure everything is compiled against production's settings.
+
+You should now be able to start your blog by typing `bundle exec rails server`. Yet, there's still some things that needs to be taken care of before you can start writing.
 
 ## Automatic service launch with systemd
 
