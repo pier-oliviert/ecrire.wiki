@@ -46,14 +46,15 @@ postgres=# \q
 You will have to change `$user_you_want` and `$user_password` with values you want. *You need to write them down as you will need those information later when configuring ecrire*.
 
 ## Configure Nginx
+
+For your blog to be seen by the world, you need a server to dispatch request to rails. In this tutorial, Nginx will be the server used. You will have to edit `/etc/nginx/nginx.conf` to have the following settings.
+
 ```
 worker_processes  1;
-
 
 events {
     worker_connections  1024;
 }
-
 
 http {
     include       mime.types;
@@ -69,15 +70,15 @@ http {
 
     server {
 	listen	80;
-	rewrite ^(.*) http://pothibo.com$1 permanent;
+	rewrite ^(.*) http://yourblogdomain.com$1 permanent;
     }
 
     server {
         listen       80;
-        server_name  pothibo.com;
+        server_name  yourblogdomain.com;
 
 	location / {
-		root			/srv/http/pothibo.com/public;
+		root			/srv/http/ecrire/public;
 		proxy_set_header	X-Forwarded-For $proxy_add_x_forwarded_for;
 		proxy_set_header Host   $http_host;
 		proxy_redirect		off;
@@ -85,13 +86,16 @@ http {
 	}
 
 	location ~ ^/(assets)/  {
-		root /srv/http/pothibo.com/public;
+		root /srv/http/ecrire/public;
 		gzip_static on; # to serve pre-gzipped version
 		expires max;
 		add_header Cache-Control public;
 	}
     }
-}```
+}
+```
+
+You will have to replace `yourblogdomain.com` with your domain name.
 
 ## Create a user
 
