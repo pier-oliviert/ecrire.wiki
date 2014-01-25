@@ -25,3 +25,47 @@ In this scenario, you are going to create a user named `ecrire` belonging to the
 ```
 # useradd -m -G http ecrire
 ```
+
+## Change permission for /srv/http
+
+By default, `/srv/http` belongs to root's group and user. I prefer assigning it to the group `http` and let anyone on the group change the content of the directory.
+
+```
+# chgrp -R http /srv/http
+# chmod g+w /srv/http
+```
+
+### Some $PATH need to be set
+
+One of the thing that might gives you huge headache if you forget to do it. In `/home/ecrire`, you will have to edit `.bashrc` to include the following.
+
+```
+PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
+export GEM_HOME=$(ruby -e 'puts Gem.user_dir')
+```
+
+Once you have saved the file, reload it by typing `source ~/.bashrc` in your terminal.
+
+This tells the system where to find gems' executable (bundle, rails, etc.) and also tell rubygems where to install the gems. By default rubygems are installed globally. Using this setting make sure that every user have their own gems installed which makes it easier to have many different version of the same gem depending on your need. You never know!
+
+Ecrire runs on bundler as its dependency manager.
+
+```
+$ gem install bundler
+```
+
+### Clone ecrire to /srv/http/ecrire
+
+It's now time to switch user to *ecrire* by typing `# su ecrire` as root. Because git is now installed, the process can't be simpler.
+
+```
+$ cd /srv/http
+$ git clone https://github.com/pothibo/ecrire.git
+```
+
+Now you will install all dependency this project has.
+
+```
+$ cd /srv/http/ecrire
+$ bundle install
+```
