@@ -15,7 +15,7 @@ Now, before installing packages, you'll want to make sure your system is updated
 If everything has gone smoothly, you should have an updated system ready to host your blog! Next step is to install stuff you will need to host your blog.
 
 ```
-# pacman -S git ruby postgresql nginx
+# pacman -S git ruby postgresql nginx vim
 ```
 
 ## Configure and start postgresql
@@ -59,6 +59,7 @@ events {
 http {
     include       mime.types;
     default_type  application/octet-stream;
+    server_names_hash_bucket_size 64;
 
     sendfile        on;
 
@@ -95,7 +96,11 @@ http {
 }
 ```
 
-You will have to replace `yourblogdomain.com` with your domain name.
+You will have to replace `yourblogdomain.com` with your domain name. You will have to restart nginx to make the changes effective.
+
+```
+# systemctl restart nginx
+``` 
 
 ## Create a user
 
@@ -116,7 +121,12 @@ By default, `/srv/http` belongs to root's group and user. I prefer assigning it 
 
 ## Some $PATH need to be set
 
-One of the thing that might gives you huge headache if you forget to do it. In `/home/ecrire`, you will have to edit `.bashrc` to include the following.
+One of the thing that might gives you huge headache if you forget to do it. In `/home/ecrire`, you will have to edit `.bashrc` to include the following. **Make sure you log in as ecrire before making those changes**.
+
+```
+su - ecrire
+vim ~/.bashrc
+```
 
 ```
 PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
