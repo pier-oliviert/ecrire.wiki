@@ -170,7 +170,7 @@ production:
   secret_key_base: "Very long string with plenty of symbols to make sure no one can figure out what it is. If they do, they will be able to log themselves in as anyone on your blog!"
   
   database:
-    user: "Your database name you set earlier"
+    username: "Your database name you set earlier"
     password: "user's password"
     name: "ecrire_prod"
   
