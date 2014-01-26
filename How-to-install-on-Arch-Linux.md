@@ -219,6 +219,7 @@ After=syslog.target network.target
 Type=simple
 User=ecrire
 Group=http
+WorkingDirectory=/srv/http/ecrire
 Environment="RAILS_ENV=production"
 ExecStart=/home/ecrire/.gem/ruby/2.0.0/bin/thin start
 
