@@ -70,8 +70,8 @@ http {
     }
 
     server {
-	listen	80;
-	rewrite ^(.*) http://yourblogdomain.com$1 permanent;
+        listen	80;
+        rewrite ^(.*) http://yourblogdomain.com$1 permanent;
     }
 
     server {
