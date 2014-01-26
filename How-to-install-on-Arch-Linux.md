@@ -100,7 +100,7 @@ You will have to replace `yourblogdomain.com` with your domain name. You will ha
 
 ```
 # systemctl restart nginx
-``` 
+```
 
 ## Create a user
 
