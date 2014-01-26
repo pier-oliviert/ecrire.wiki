@@ -66,7 +66,7 @@ http {
     keepalive_timeout  65;
 
     upstream rails {
-	    server 127.0.0.1:3000 fail_timeout=0;
+         server 127.0.0.1:3000 fail_timeout=0;
     }
 
     server {
@@ -78,20 +78,20 @@ http {
         listen       80;
         server_name  yourblogdomain.com;
 
-	location / {
-		root			/srv/http/ecrire/public;
-		proxy_set_header	X-Forwarded-For $proxy_add_x_forwarded_for;
-		proxy_set_header Host   $http_host;
-		proxy_redirect		off;
-		proxy_pass		http://rails;
-	}
+        location / {
+                root			/srv/http/ecrire/public;
+                proxy_set_header	X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header Host   $http_host;
+                proxy_redirect		off;
+                proxy_pass		http://rails;
+        }
 
-	location ~ ^/(assets)/  {
-		root /srv/http/ecrire/public;
-		gzip_static on; # to serve pre-gzipped version
-		expires max;
-		add_header Cache-Control public;
-	}
+        location ~ ^/(assets)/  {
+                root /srv/http/ecrire/public;
+                gzip_static on; # to serve pre-gzipped version
+                expires max;
+                add_header Cache-Control public;
+        }
     }
 }
 ```
