@@ -145,7 +145,7 @@ $ gem install bundler thin
 
 ## Clone ecrire to /srv/http/ecrire
 
-It's now time to switch user to *ecrire* by typing `# su ecrire` as root. Because git is now installed, the process can't be simpler.
+You will now clone ecrire as the user `ecrire`. 
 
 ```
 $ cd /srv/http
