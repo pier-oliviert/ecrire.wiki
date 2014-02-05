@@ -1,1 +1,0 @@
-Themes are located in `themes/`
