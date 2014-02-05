@@ -221,11 +221,13 @@ User=ecrire
 Group=http
 WorkingDirectory=/srv/http/ecrire
 Environment="RAILS_ENV=production"
-ExecStart=/home/ecrire/.gem/ruby/2.0.0/bin/thin start
+ExecStart=/home/ecrire/.gem/ruby/2.x.y/bin/thin start
 
 [Install]
 WantedBy=multi-user.target
 ```
+You will have to change `/home/ecrire/.gem/ruby/2.x.y/bin/thin` to where your `thin` installation is located. 
+To know where it is, you can type `which thin`.
 
 Once this file is saved you can start your service.
 
