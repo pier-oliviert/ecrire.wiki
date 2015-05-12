@@ -1,0 +1,1 @@
+main_tag(html_options = {}, &block)
